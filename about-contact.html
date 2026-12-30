@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About & Contact</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: #fff;
+      padding: 30px;
+      border: 1px solid #ccc;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .about, .contact {
+      width: 48%;
+      min-width: 300px;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      border-bottom: 1px solid #000;
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    .box {
+      border: 1px solid #000;
+      padding: 12px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .core-values {
+      margin-top: 20px;
+    }
+
+    .core-values ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .core-values ul li::before {
+      content: "• ";
+      font-weight: bold;
+      margin-right: 5px;
+    }
+
+    form input, form textarea, form button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    form button {
+      background: #000;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    form button:hover {
+      background: #333;
+    }
+
+    .contact-info {
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .contact-info p {
+      margin: 8px 0;
+    }
+
+    .social-icons {
+      margin-top: 15px;
+    }
+
+    .social-icons a {
+      margin-right: 10px;
+      text-decoration: none;
+      font-size: 18px;
+      color: #000;
+    }
+
+    /* Responsive layout */
+    @media(max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .about, .contact {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- About Us -->
+    <div class="about">
+      <h2>About Us</h2>
+      <div class="box">
+        <strong>Our Mission</strong><br>
+        To build the most trusted, AI-powered, and community-driven review ecosystem.
+      </div>
+
+      <div class="box">
+        <strong>Our Vision</strong><br>
+        A world where every purchase decision is informed by genuine, visually-backed reviews, fostering trust and confidence.
+      </div>
+
+      <div class="box">
+        <strong>Our Team & Story</strong><br>
+        A passionate team dedicated to fighting fake reviews with AI, visuals, and community.
+      </div>
+
+      <div class="core-values">
+        <strong>Core Values:</strong>
+        <ul>
+          <li>Authenticity</li>
+          <li>Transparency</li>
+          <li>Community</li>
+          <li>Innovation</li>
+          <li>Trust</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Contact Us -->
+    <div class="contact">
+      <h2>Contact Us</h2>
+      <p><strong>Get In Touch!</strong> We'd love to hear from you.</p>
+      <form>
+        <input type="text" placeholder="Name" required>
+        <input type="text" placeholder="Subject" required>
+        <textarea rows="4" placeholder="Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+
+      <div class="contact-info">
+        <p>📧 Email: support@reviewai.com</p>
+        <p>📞 Phone: +91 123 456 7890</p>
+        <p>📍 Address: 123 Trust Lane, Digital City, India</p>
+      </div>
+
+      <div class="social-icons">
+        <a href="#">🌐</a>
+        <a href="#">📘</a>
+        <a href="#">🐦</a>
+        <a href="#">📸</a>
+        <a href="#">💼</a>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

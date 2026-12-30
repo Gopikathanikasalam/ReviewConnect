@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community Page</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      color: #1a73e8;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      color: #555;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+    }
+
+    /* Community Members */
+    .members {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .members h2 {
+      margin-top: 0;
+      color: #1a73e8;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+
+    .member-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .member-list li {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .member-list img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 15px;
+      border: 2px solid #1a73e8;
+    }
+
+    .member-info {
+      flex: 1;
+    }
+
+    .member-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+      color: #222;
+    }
+
+    .member-bio {
+      font-size: 0.85rem;
+      color: #666;
+      margin: 2px 0 0 0;
+    }
+
+    /* Posts Section */
+    .posts {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .posts h2 {
+      margin-top: 0;
+      color: #1a73e8;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+
+    .post {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+
+    .post:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .post-header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 12px;
+      border: 2px solid #1a73e8;
+    }
+
+    .post-author {
+      font-weight: 700;
+      color: #1a73e8;
+      font-size: 1rem;
+    }
+
+    .post-date {
+      font-size: 0.8rem;
+      color: #999;
+      margin-left: auto;
+    }
+
+    .post-content {
+      font-size: 1rem;
+      color: #444;
+      white-space: pre-wrap;
+    }
+
+    /* Join Form */
+    .join-form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-top: 30px;
+    }
+
+    .join-form h2 {
+      margin-top: 0;
+      color: #1a73e8;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .join-form form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .join-form label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .join-form input[type="text"],
+    .join-form textarea {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .join-form input[type="text"]:focus,
+    .join-form textarea:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 5px rgba(26, 115, 232, 0.5);
+    }
+
+    .join-form button {
+      padding: 12px;
+      background: linear-gradient(135deg, #1a73e8, #4285f4);
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .join-form button:hover {
+      background: linear-gradient(135deg, #4285f4, #1a73e8);
+      transform: scale(1.05);
+    }
+
+    .join-form button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Success Message */
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+      border: 1px solid #c3e6cb;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .join-form {
+        margin-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Community Hub</h1>
+    <p>Connect with members, share your thoughts, and grow together.</p>
+  </header>
+
+  <div class="container">
+    <!-- Community Members -->
+    <section class="members" aria-label="Community Members">
+      <h2>Members</h2>
+      <ul class="member-list">
+        <li>
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Rahul Sharma" />
+          <div class="member-info">
+            <p class="member-name">Rahul Sharma</p>
+            <p class="member-bio">Music lover 🎧 | Tech enthusiast</p>
+          </div>
+        </li>
+        <li>
+          <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Anita Desai" />
+          <div class="member-info">
+            <p class="member-name">Anita Desai</p>
+            <p class="member-bio">Bookworm 📚 | Coffee addict ☕</p>
+          </div>
+        </li>
+        <li>
+          <img src="https://randomuser.me/api/portraits/men/65.jpg" alt="Vikram Singh" />
+          <div class="member-info">
+            <p class="member-name">Vikram Singh</p>
+            <p class="member-bio">Fitness freak 💪 | Nutrition expert</p>
+          </div>
+        </li>
+        <li>
+          <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Sneha Patel" />
+          <div class="member-info">
+            <p class="member-name">Sneha Patel</p>
+            <p class="member-bio">Fashionista 👗 | Trend watcher</p>
+          </div>
+        </li>
+        <li>
+          <img src="https://randomuser.me/api/portraits/men/12.jpg" alt="Arjun Mehta" />
+          <div class="member-info">
+            <p class="member-name">Arjun Mehta</p>
+            <p class="member-bio">Gadget geek 🤖 | Early adopter</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Posts -->
+    <section class="posts" aria-label="Community Posts">
+      <h2>Recent Posts</h2>
+
+      <article class="post" tabindex="0">
+        <div class="post-header">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Rahul Sharma" />
+          <p class="post-author">Rahul Sharma</p>
+          <time class="post-date" datetime="2024-06-01T10:30">June 1, 2024</time>
+        </div>
+        <p class="post-content">Just got the new wireless headphones — amazing sound quality! Highly recommend for music lovers.</p>
+      </article>
+
+      <article class="post" tabindex="0">
+        <div class="post-header">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Anita Desai" />
+          <p class="post-author">Anita Desai</p>
+          <time class="post-date" datetime="2024-05-30T14:15">May 30, 2024</time>
+        </div>
+        <p class="post-content">Finished reading “The Alchemist” again. Such an inspiring book!</p>
+      </article>
+
+      <article class="post" tabindex="0">
+        <div class="post-header">
+          <img src="https://randomuser.me/api/portraits/men/65.jpg" alt="Vikram Singh" />
+          <p class="post-author">Vikram Singh</p>
+          <time class="post-date" datetime="2024-05-28T09:00">May 28, 2024</time>
+        </div>
+        <p class="post-content">Anyone tried the new protein powder from Brand X? Thoughts?</p>
+      </article>
+
+      <!-- Dynamic posts will be added here -->
+    </section>
+  </div>
+
+  <!-- Join / Post Form -->
+  <section class="join-form" aria-label="Join Community or Post Message">
+    <h2>Join the Conversation</h2>
+    <form id="community-form">
+      <label for="name">Your Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name" required />
+
+      <label for="message">Your Message (Review or Post)</label>
+      <textarea id="message" name="message" rows="4" placeholder="Write your review or message..." required></textarea>
+
+      <button type="submit">Post Message</button>
+      <div id="success-message" class="success-message">Your review has been posted successfully!</div>
+    </form>
+  </section>
+
+  <script>
+    const form = document.getElementById('community-form');
+    const postsSection = document.querySelector('.posts');
+    const successMessage = document.getElementById('success-message');
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    // Function to create a new post element
+    function createPostElement(name, message) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+      const timeStr = now.toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+
+      // Use a random avatar from randomuser.me for the new post (you can customize this)
+      const randomAvatar = `https://randomuser.me/api/portraits/${Math.random() > 0.5 ? 'men' : 'women'}/${Math.floor(Math.random() * 100)}.jpg`;
+
+      const postArticle = document.createElement('article');
+      postArticle.className = 'post';
+      postArticle.setAttribute('tabindex', '0');
+
+      postArticle.innerHTML = `
+        <div class="post-header">
+          <img src="${randomAvatar}" alt="${name}" />
+          <p class="post-author">${name}</p>
+          <time class="post-date" datetime="${now.toISOString()}">${dateStr} at ${timeStr}</time>
+        </div>
+        <p class="post-content">${message}</p>
+      `;
+
+      return postArticle;
+    }
+
+    // Function to add post to the page
+    function addPostToPage(name, message) {
+      const newPost = createPostElement(name, message);
+      postsSection.insertBefore(newPost, postsSection.querySelector('h2').nextSibling); // Insert after h2
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const name = form.name.value.trim();
+      const message = form.message.value.trim();
+
+      if (!name || !message) {
+        alert('Please fill in both your name and message.');
+        return;
+      }
+
+      // Disable button to prevent multiple submissions
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Posting...';
+
+      // Simulate a short delay for realism (e.g., API call)
+      setTimeout(() => {
+        // Add the post dynamically to the page immediately
+        addPostToPage(name, message);
+
+        // Show success message
+        successMessage.style.display = 'block';
+        setTimeout(() => {
+          successMessage.style.display = 'none';
+        }, 3000);
+
+        // Re-enable button
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Post Message';
+
+        // Clear form
+        form.reset();
+
+        // Optional: Scroll to the new post
+        const newPost = postsSection.querySelector('.post:last-child');
+        if (newPost) {
+          newPost.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 1000); // 1-second delay for demo; remove for instant
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Review</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #43cea2, #185a9d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.review-container {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(15px);
+    padding: 35px 40px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    width: 420px;
+    max-width: calc(100% - 50px);
+    color: #fff;
+    animation: fadeIn 1s ease-in-out;
+}
+
+.review-container h2 {
+    margin-bottom: 20px;
+    font-size: 26px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.input-box {
+    margin-bottom: 18px;
+}
+
+.input-box label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f0f0f0;
+}
+
+.input-box input:not([type="checkbox"]):not([type="file"]),
+.input-box textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    outline: none;
+}
+
+.input-box input:disabled {
+    opacity: 0.85;
+    cursor: not-allowed;
+}
+
+.input-box textarea {
+    resize: none;
+    height: 100px;
+}
+
+.input-box input::placeholder,
+.input-box textarea::placeholder {
+    color: #ddd;
+}
+
+.stars {
+    display: flex;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 15px;
+    justify-content: center;
+}
+
+.stars span {
+    font-size: 32px;
+    color: #555;
+    transition: color 0.3s ease, transform 0.2s ease;
+    user-select: none;
+    cursor: pointer;
+}
+
+.stars span.hover,
+.stars span.selected {
+    color: #ffd369;
+    transform: scale(1.3);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+    justify-content: center;
+}
+
+.tags label {
+    background: rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.tags input {
+    display: none;
+}
+
+.tags input:checked + label {
+    background: #ffd369;
+    color: #333;
+    font-weight: bold;
+}
+
+.verified {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.verified input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #ff6f61, #ff9966);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.btn:hover:not(:disabled) {
+    transform: scale(1.03);
+}
+
+.btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+#media-preview {
+    margin-top: 10px;
+    max-width: 100%;
+    border-radius: 12px;
+    display: none;
+    object-fit: contain;
+    max-height: 180px;
+}
+
+.error {
+    color: #ffaaaa;
+    font-size: 13px;
+    margin-top: 5px;
+    text-align: center;
+}
+
+.success {
+    color: #d4edda;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 10px;
+    display: none;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .review-container {
+        width: 90%;
+        padding: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="review-container">
+
+    <h2 id="product-title">Add Review</h2>
+
+    <form id="review-form" novalidate>
+
+        <div class="input-box">
+            <label for="reviewer-name">Your Registered Name</label>
+            <input type="text" id="reviewer-name"
+                   placeholder="Loading account..."
+                   disabled>
+        </div>
+
+        <div class="input-box">
+            <label for="review-title">Review Title</label>
+            <input type="text" id="review-title"
+                   placeholder="Example: Excellent Sound Quality">
+            <div id="title-error" class="error"></div>
+        </div>
+
+        <div class="stars" role="radiogroup" aria-label="Star rating">
+            <span tabindex="0" role="radio" aria-checked="false" data-value="1">★</span>
+            <span tabindex="0" role="radio" aria-checked="false" data-value="2">★</span>
+            <span tabindex="0" role="radio" aria-checked="false" data-value="3">★</span>
+            <span tabindex="0" role="radio" aria-checked="false" data-value="4">★</span>
+            <span tabindex="0" role="radio" aria-checked="false" data-value="5">★</span>
+        </div>
+
+        <div id="rating-error" class="error"></div>
+
+        <div class="input-box">
+            <label for="review">My Review</label>
+            <textarea id="review"
+                      placeholder="Write your experience..."></textarea>
+            <div id="review-error" class="error"></div>
+        </div>
+
+        <div class="input-box">
+            <label for="media">Upload Photo (Optional)</label>
+            <input type="file" id="media" accept="image/*">
+            <img id="media-preview" alt="Media preview">
+        </div>
+
+        <div class="input-box">
+            <label>Tags (Optional)</label>
+
+            <div class="tags">
+                <input type="checkbox" id="tag1" name="tags" value="Good Quality">
+                <label for="tag1">Good Quality</label>
+
+                <input type="checkbox" id="tag2" name="tags" value="Fast Delivery">
+                <label for="tag2">Fast Delivery</label>
+
+                <input type="checkbox" id="tag3" name="tags" value="Value for Money">
+                <label for="tag3">Value for Money</label>
+
+                <input type="checkbox" id="tag4" name="tags" value="Poor Packaging">
+                <label for="tag4">Poor Packaging</label>
+            </div>
+        </div>
+
+        <div class="input-box verified">
+            <input type="checkbox" id="verified">
+            <label for="verified">Verified Purchase</label>
+        </div>
+
+        <button type="submit" class="btn" id="submit-btn" disabled>
+            Submit Review
+        </button>
+
+        <div id="success-msg" class="success" role="status"></div>
+
+    </form>
+</div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const productName = urlParams.get('product') || 'Unknown Product';
+
+document.getElementById('product-title').textContent =
+    `Add Review for ${productName}`;
+
+const stars = document.querySelectorAll('.stars span');
+const reviewForm = document.getElementById('review-form');
+
+const nameInput = document.getElementById('reviewer-name');
+const titleInput = document.getElementById('review-title');
+const reviewInput = document.getElementById('review');
+
+const titleError = document.getElementById('title-error');
+const ratingError = document.getElementById('rating-error');
+const reviewError = document.getElementById('review-error');
+
+const mediaInput = document.getElementById('media');
+const mediaPreview = document.getElementById('media-preview');
+
+const submitBtn = document.getElementById('submit-btn');
+const successMsg = document.getElementById('success-msg');
+
+let selectedRating = 0;
+let mediaDataUrl = null;
+let loggedInUser = null;
+
+// CHECK LOGIN SESSION
+async function checkLogin() {
+    try {
+        const response = await fetch('/api/me', {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.id || !result.name) {
+            alert('Please login before submitting a review.');
+            window.location.href = 'sign.html';
+            return;
+        }
+
+        loggedInUser = result;
+
+        nameInput.value = loggedInUser.name;
+        nameInput.disabled = true;
+
+        submitBtn.disabled = false;
+
+        console.log('Logged in successfully:', loggedInUser.name);
+
+    } catch (error) {
+        console.error('Login check error:', error);
+        alert('Unable to connect to the backend. Please try again.');
+    }
+}
+
+checkLogin();
+
+
+// STAR RATING
+function setRating(rating) {
+    selectedRating = rating;
+
+    stars.forEach((star, index) => {
+        star.classList.toggle('selected', index < rating);
+        star.classList.remove('hover');
+
+        star.setAttribute(
+            'aria-checked',
+            index + 1 === rating ? 'true' : 'false'
+        );
+    });
+
+    ratingError.textContent = '';
+}
+
+function highlightStars(rating) {
+    stars.forEach((star, index) => {
+        star.classList.toggle('hover', index < rating);
+    });
+}
+
+stars.forEach((star, index) => {
+    star.addEventListener('click', () => setRating(index + 1));
+
+    star.addEventListener('mouseover', () => {
+        highlightStars(index + 1);
+    });
+
+    star.addEventListener('mouseout', () => {
+        highlightStars(selectedRating);
+    });
+
+    star.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            setRating(index + 1);
+        }
+    });
+});
+
+
+// IMAGE PREVIEW
+mediaInput.addEventListener('change', () => {
+    const file = mediaInput.files[0];
+
+    mediaDataUrl = null;
+    mediaPreview.style.display = 'none';
+    mediaPreview.removeAttribute('src');
+
+    if (!file) {
+        return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+        alert('Please select an image file.');
+        mediaInput.value = '';
+        return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+        alert('Please select an image smaller than 2 MB.');
+        mediaInput.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+        mediaDataUrl = event.target.result;
+        mediaPreview.src = mediaDataUrl;
+        mediaPreview.style.display = 'block';
+    };
+
+    reader.onerror = () => {
+        alert('Unable to read the selected image.');
+        mediaInput.value = '';
+        mediaDataUrl = null;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+
+// RESET STAR RATING
+function resetRating() {
+    selectedRating = 0;
+
+    stars.forEach((star) => {
+        star.classList.remove('selected', 'hover');
+        star.setAttribute('aria-checked', 'false');
+    });
+}
+
+
+// SUBMIT REVIEW
+reviewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    successMsg.style.display = 'none';
+
+    if (!loggedInUser) {
+        alert('Please login first.');
+        window.location.href = 'sign.html';
+        return;
+    }
+
+    let valid = true;
+
+    if (!titleInput.value.trim()) {
+        titleError.textContent = 'Please enter a review title.';
+        valid = false;
+    } else {
+        titleError.textContent = '';
+    }
+
+    if (selectedRating === 0) {
+        ratingError.textContent = 'Please select a star rating.';
+        valid = false;
+    }
+
+    if (!reviewInput.value.trim()) {
+        reviewError.textContent = 'Please write your review.';
+        valid = false;
+    } else {
+        reviewError.textContent = '';
+    }
+
+    if (!valid) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const formData = {
+        product: productName,
+        title: titleInput.value.trim(),
+        rating: selectedRating,
+        text: reviewInput.value.trim(),
+
+        tags: Array.from(
+            document.querySelectorAll('input[name="tags"]:checked')
+        ).map(item => item.value),
+
+        verified: document.getElementById('verified').checked,
+        media: mediaDataUrl,
+        date: new Date().toISOString()
+    };
+
+    try {
+        const response = await fetch('/api/reviews', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Review submission failed.');
+        }
+
+        successMsg.textContent = 'Review submitted successfully!';
+        successMsg.style.display = 'block';
+
+        reviewForm.reset();
+
+        nameInput.value = loggedInUser.name;
+
+        resetRating();
+
+        mediaPreview.style.display = 'none';
+        mediaPreview.removeAttribute('src');
+        mediaDataUrl = null;
+
+    } catch (error) {
+        alert(error.message || 'Unable to connect to backend.');
+        console.error('Review error:', error);
+
+    } finally {
+        submitBtn.disabled = !loggedInUser;
+        submitBtn.textContent = 'Submit Review';
+    }
+});
+</script>
+
+</body>
+</html>

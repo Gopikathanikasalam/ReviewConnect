@@ -1,0 +1,992 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gadget Reviews - Review and Recommendation System</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 22px;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #333;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #1d3557;
+    margin-bottom: 8px;
+}
+
+header p { color: #777; }
+
+.page-container {
+    max-width: 950px;
+    margin: auto;
+}
+
+.top-actions {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.add-review-btn {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #198754;
+    color: white;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.add-review-btn:hover { background: #146c43; }
+
+.section-title {
+    color: #1d3557;
+    margin: 30px 0 18px;
+}
+
+.review-post {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    border-left: 5px solid #457b9d;
+    box-shadow: 0 4px 15px rgba(0,0,0,.08);
+    overflow-wrap: anywhere;
+}
+
+.sample-label {
+    display: inline-block;
+    background: #fff3cd;
+    color: #856404;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.review-product {
+    color: #1d3557;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.review-image {
+    width: 100%;
+    max-width: 350px;
+    height: 220px;
+    object-fit: contain;
+    background: #f8fafc;
+    border-radius: 9px;
+    display: block;
+    margin: 12px 0 18px;
+}
+
+.review-title {
+    font-size: 19px;
+    font-weight: bold;
+    color: #1d3557;
+    margin: 12px 0 8px;
+}
+
+.review-user {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.review-stars {
+    color: #f4a261;
+    font-size: 24px;
+    margin: 8px 0;
+    letter-spacing: 2px;
+}
+
+.review-description {
+    color: #555;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.review-tags {
+    color: #457b9d;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.post-date {
+    color: #888;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.chat-btn,
+.delete-btn {
+    margin-top: 15px;
+    padding: 9px 18px;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.chat-btn {
+    background: #1d3557;
+}
+
+.chat-btn:hover { background: #457b9d; }
+
+.delete-btn {
+    background: #dc3545;
+    margin-left: 10px;
+}
+
+.delete-btn:hover { background: #b02a37; }
+
+.no-reviews {
+    background: white;
+    padding: 25px;
+    text-align: center;
+    color: #777;
+    border-radius: 10px;
+}
+
+.error-message {
+    color: #c0392b;
+    text-align: center;
+}
+
+/* CHAT POPUP */
+
+.chat-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.chat-overlay.active { display: flex; }
+
+.chat-box {
+    width: 100%;
+    max-width: 420px;
+    height: 550px;
+    max-height: 90vh;
+    background: white;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.25);
+}
+
+.chat-header {
+    background: linear-gradient(135deg,#43cea2,#185a9d);
+    color: white;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: white;
+    color: #185a9d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.profile-info { flex: 1; }
+.profile-info h3 { margin: 0; font-size: 16px; }
+.profile-info p { margin: 4px 0 0; font-size: 12px; }
+
+.close-chat {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-message {
+    max-width: 80%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sent { align-self: flex-end; background: #d1fae5; }
+.received { align-self: flex-start; background: #e2e8f0; }
+
+.chat-message small {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 10px;
+}
+
+.chat-status {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    padding: 10px;
+}
+
+.chat-form {
+    display: flex;
+    padding: 12px;
+    border-top: 1px solid #ddd;
+    gap: 8px;
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    outline: none;
+}
+
+.chat-form button {
+    border: none;
+    background: #185a9d;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.chat-form button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+    body { padding: 12px; }
+    .review-post { padding: 16px; }
+    .delete-btn { margin-left: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Gadget Community Reviews</h1>
+    <p>Explore sample reviews and share your own gadget experience.</p>
+</header>
+
+<div class="page-container">
+
+    <div class="top-actions">
+        <a href="addreview.html" class="add-review-btn">
+            + Write Your Review
+        </a>
+    </div>
+
+    <h2 class="section-title">Featured Gadget Reviews</h2>
+    <div id="sample-reviews"></div>
+
+    <h2 class="section-title">Customer Submitted Reviews</h2>
+    <div id="review-feed">
+        <p class="no-reviews">Loading customer reviews...</p>
+    </div>
+
+</div>
+
+<!-- CHAT POPUP -->
+
+<div class="chat-overlay" id="chat-overlay">
+    <div class="chat-box">
+
+        <div class="chat-header">
+            <div class="profile-circle" id="profile-initial">U</div>
+
+            <div class="profile-info">
+                <h3 id="chat-user-name">Customer</h3>
+                <p>Private conversation</p>
+            </div>
+
+            <button type="button" class="close-chat" id="close-chat">&times;</button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <form class="chat-form" id="chat-form">
+            <input
+                type="text"
+                id="message-input"
+                placeholder="Type your message..."
+                maxlength="5000"
+                autocomplete="off"
+                required
+            >
+            <button type="submit" id="send-btn" disabled>Send</button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const sampleContainer = document.getElementById("sample-reviews");
+    const feed = document.getElementById("review-feed");
+
+    const overlay = document.getElementById("chat-overlay");
+    const closeChat = document.getElementById("close-chat");
+
+    const chatUserName = document.getElementById("chat-user-name");
+    const profileInitial = document.getElementById("profile-initial");
+
+    const messagesBox = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+
+    const messageInput = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    let currentUserId = null;
+    let conversationId = null;
+    let refreshTimer = null;
+    let loadingMessages = false;
+
+    // SIX SAMPLE GADGET REVIEWS
+
+    const sampleReviews = [
+
+        {
+            product: "Wireless Headphones",
+            image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85",
+            title: "Excellent sound quality and comfortable to wear!",
+            user: "Priya Sharma",
+            rating: 5,
+            text: "I have been using these wireless headphones for a few weeks. The sound quality is excellent, and the bass is really good. They are comfortable to wear and the battery lasts a long time. Very useful for listening to music and attending online classes.",
+            tags: ["Good Sound", "Comfortable", "Long Battery"]
+        },
+
+        {
+            product: "Smart Watch",
+            image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85",
+            title: "Stylish smartwatch with useful features",
+            user: "Rahul Kumar",
+            rating: 4,
+            text: "This smartwatch has a beautiful design and is easy to use. I like checking notifications and tracking my daily activities. The display is clear and the strap is comfortable. Overall, it is a good gadget for everyday use.",
+            tags: ["Stylish", "Easy to Use", "Useful Features"]
+        },
+
+        {
+            product: "Bluetooth Speaker",
+            image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=85",
+            title: "Great speaker for music lovers",
+            user: "Ananya R",
+            rating: 5,
+            text: "The speaker produces clear audio and good volume. It is compact and easy to carry. Bluetooth connectivity is simple, and I can connect it to my phone quickly. I am happy with its performance.",
+            tags: ["Clear Audio", "Portable", "Good Connectivity"]
+        },
+
+        {
+            product: "Wireless Mouse",
+            image: "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=85",
+            title: "Smooth and convenient for daily work",
+            user: "Arun Prakash",
+            rating: 4,
+            text: "I use this wireless mouse with my laptop every day. It is easy to connect and the movement is smooth. The design is simple, and it is convenient for studying and office work. A useful product.",
+            tags: ["Smooth", "Easy Connection", "Daily Use"]
+        },
+
+        {
+            product: "Smartphone",
+            image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=85",
+            title: "Good camera and smooth performance",
+            user: "Meena Devi",
+            rating: 5,
+            text: "The phone has a nice display and takes good photos. Applications open smoothly, and it is easy to use. The design looks modern. I am satisfied with the overall performance of this smartphone.",
+            tags: ["Good Camera", "Smooth Performance", "Nice Display"]
+        },
+
+        {
+            product: "Gaming Keyboard",
+            image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=85",
+            title: "Comfortable keyboard with attractive design",
+            user: "Vikram S",
+            rating: 4,
+            text: "The keyboard looks attractive and feels comfortable while typing. The keys are responsive, and it works well for both gaming and everyday computer use. It is a good addition to my desktop setup.",
+            tags: ["Comfortable", "Responsive Keys", "Gaming"]
+        }
+
+    ];
+
+    // CREATE REVIEW CARD
+
+    function createReviewCard(item, isSample) {
+
+        const post = document.createElement("div");
+        post.className = "review-post";
+
+        if (isSample) {
+            const sampleLabel = document.createElement("span");
+            sampleLabel.className = "sample-label";
+            sampleLabel.textContent = "SAMPLE REVIEW";
+            post.appendChild(sampleLabel);
+        }
+
+        // Product heading
+
+        const productName = (
+            item.product_name ||
+            item.product ||
+            "Gadget"
+        ).trim();
+
+        const product = document.createElement("div");
+        product.className = "review-product";
+        product.textContent = productName;
+        post.appendChild(product);
+
+        // Product image
+
+        if (item.media || item.image) {
+            const image = document.createElement("img");
+            image.className = "review-image";
+            image.src = item.media || item.image;
+            image.alt = productName;
+            image.loading = "lazy";
+            post.appendChild(image);
+        }
+
+        // Avoid duplicate product and review headings
+
+        const reviewTitle = (
+            item.review_title ||
+            item.title ||
+            ""
+        ).trim();
+
+        if (
+            reviewTitle &&
+            reviewTitle.toLowerCase() !== productName.toLowerCase()
+        ) {
+            const title = document.createElement("div");
+            title.className = "review-title";
+            title.textContent = reviewTitle;
+            post.appendChild(title);
+        }
+
+        // Reviewer name
+
+        const user = document.createElement("div");
+        user.className = "review-user";
+        user.textContent = "Reviewed by: " +
+            (item.registered_name || item.name || item.user || "Customer");
+        post.appendChild(user);
+
+        // Rating
+
+        const rating = document.createElement("div");
+        rating.className = "review-stars";
+
+        const stars = Math.max(0, Math.min(5, Number(item.rating) || 0));
+
+        rating.textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+        post.appendChild(rating);
+
+        // Review description
+
+        const description = document.createElement("p");
+        description.className = "review-description";
+        description.textContent = item.review_text || item.text || "";
+        post.appendChild(description);
+
+        // Tags
+
+        let tagsArray = [];
+
+        if (Array.isArray(item.tags)) {
+            tagsArray = item.tags;
+        } else if (typeof item.tags === "string" && item.tags.trim()) {
+            try {
+                const parsed = JSON.parse(item.tags);
+                tagsArray = Array.isArray(parsed)
+                    ? parsed
+                    : item.tags.split(",");
+            } catch {
+                tagsArray = item.tags.split(",");
+            }
+        }
+
+        if (tagsArray.length > 0) {
+            const tags = document.createElement("div");
+            tags.className = "review-tags";
+            tags.textContent = "Tags: " + tagsArray.join(", ");
+            post.appendChild(tags);
+        }
+
+        // Verified purchase
+
+        if (item.verified === true || item.verified === 1) {
+            const verified = document.createElement("small");
+            verified.textContent = "✓ Verified Purchase";
+            post.appendChild(verified);
+        }
+
+        // Date
+
+        if (item.created_at) {
+            const date = document.createElement("div");
+            date.className = "post-date";
+
+            const parsedDate = new Date(item.created_at);
+
+            date.textContent = "Posted on: " +
+                (isNaN(parsedDate.getTime())
+                    ? item.created_at
+                    : parsedDate.toLocaleString());
+
+            post.appendChild(date);
+        } else if (isSample) {
+            const date = document.createElement("div");
+            date.className = "post-date";
+            date.textContent = "Example customer review";
+            post.appendChild(date);
+        }
+
+        // Buttons for database reviews only
+
+        if (!isSample) {
+
+            // Chat button
+
+            const chatButton = document.createElement("button");
+            chatButton.type = "button";
+            chatButton.className = "chat-btn";
+            chatButton.textContent = "Chat with Reviewer";
+
+            chatButton.addEventListener("click", function () {
+                openChat(item);
+            });
+
+            post.appendChild(chatButton);
+
+            // Delete button only for review owner
+
+            if (
+                currentUserId !== null &&
+                item.user_id !== null &&
+                item.user_id !== undefined &&
+                Number(item.user_id) === Number(currentUserId)
+            ) {
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.className = "delete-btn";
+                deleteButton.textContent = "Delete My Review";
+
+                deleteButton.addEventListener("click", async function () {
+
+                    const confirmDelete = confirm(
+                        "Are you sure you want to delete this review?"
+                    );
+
+                    if (!confirmDelete) return;
+
+                    deleteButton.disabled = true;
+                    deleteButton.textContent = "Deleting...";
+
+                    try {
+
+                        const response = await fetch(
+                            "/api/reviews/" + item.id,
+                            {
+                                method: "DELETE"
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(
+                                result.message || "Unable to delete review."
+                            );
+                        }
+
+                        alert("Your review has been deleted successfully!");
+
+                        await loadReviews();
+
+                    } catch (error) {
+
+                        alert(error.message);
+
+                        deleteButton.disabled = false;
+                        deleteButton.textContent = "Delete My Review";
+                    }
+                });
+
+                post.appendChild(deleteButton);
+            }
+        }
+
+        return post;
+    }
+
+    // DISPLAY SAMPLE REVIEWS
+
+    function displaySampleReviews() {
+
+        sampleContainer.innerHTML = "";
+
+        sampleReviews.forEach(function (item) {
+            sampleContainer.appendChild(createReviewCard(item, true));
+        });
+    }
+
+    // LOAD CUSTOMER REVIEWS
+
+    async function loadReviews() {
+
+        feed.innerHTML =
+            '<p class="no-reviews">Loading customer reviews...</p>';
+
+        try {
+
+            // Check logged-in user
+
+            const meResponse = await fetch("/api/me");
+            const meData = await meResponse.json();
+
+            currentUserId =
+                meResponse.ok && meData.id
+                    ? meData.id
+                    : null;
+
+            // Get reviews
+
+            const response = await fetch("/api/reviews");
+            const reviews = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    reviews.message || "Unable to load reviews."
+                );
+            }
+
+            feed.innerHTML = "";
+
+            if (!Array.isArray(reviews) || reviews.length === 0) {
+
+                feed.innerHTML =
+                    '<p class="no-reviews">No customer reviews submitted yet. Be the first to write a review!</p>';
+
+                return;
+            }
+
+            reviews.forEach(function (item) {
+                feed.appendChild(createReviewCard(item, false));
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            feed.innerHTML =
+                '<p class="error-message">Unable to load customer reviews. Please check your backend.</p>';
+        }
+    }
+
+    // OPEN BRAND-NEW CHAT
+
+    async function openChat(review) {
+
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+        }
+
+        conversationId = null;
+        currentUserId = null;
+        loadingMessages = false;
+
+        messagesBox.innerHTML =
+            '<div class="chat-status">Opening a new chat...</div>';
+
+        messageInput.value = "";
+        sendBtn.disabled = true;
+
+        overlay.classList.add("active");
+
+        try {
+
+            const meResponse = await fetch("/api/me");
+            const meData = await meResponse.json();
+
+            if (!meResponse.ok || !meData.id) {
+                throw new Error("Please login before starting a chat.");
+            }
+
+            currentUserId = meData.id;
+
+            const response = await fetch("/api/chat/start", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    review_id: review.id
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to start chat."
+                );
+            }
+
+            conversationId = result.conversation_id;
+
+            const reviewerName =
+                result.reviewer_name ||
+                review.registered_name ||
+                review.name ||
+                "Customer";
+
+            chatUserName.textContent = reviewerName;
+
+            profileInitial.textContent =
+                reviewerName.trim().charAt(0).toUpperCase();
+
+            messagesBox.innerHTML =
+                '<div class="chat-status">Start your conversation!</div>';
+
+            sendBtn.disabled = false;
+
+            refreshTimer = setInterval(loadMessages, 3000);
+
+            messageInput.focus();
+
+        } catch (error) {
+
+            conversationId = null;
+            sendBtn.disabled = true;
+            messagesBox.innerHTML = "";
+
+            const status = document.createElement("div");
+            status.className = "chat-status";
+            status.textContent = error.message;
+
+            messagesBox.appendChild(status);
+        }
+    }
+
+    // LOAD CHAT MESSAGES
+
+    async function loadMessages() {
+
+        if (!conversationId || loadingMessages) return;
+
+        const activeChatId = conversationId;
+        loadingMessages = true;
+
+        try {
+
+            const response = await fetch(
+                "/api/chat/messages/" + activeChatId
+            );
+
+            const result = await response.json();
+
+            if (conversationId !== activeChatId) return;
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to load messages."
+                );
+            }
+
+            messagesBox.innerHTML = "";
+
+            if (!Array.isArray(result) || result.length === 0) {
+
+                messagesBox.innerHTML =
+                    '<div class="chat-status">Start your conversation!</div>';
+
+            } else {
+
+                result.forEach(function (message) {
+
+                    const messageDiv = document.createElement("div");
+
+                    messageDiv.className =
+                        "chat-message " +
+                        (
+                            Number(message.sender_id) === Number(currentUserId)
+                                ? "sent"
+                                : "received"
+                        );
+
+                    const messageText = document.createElement("div");
+                    messageText.textContent = message.message;
+
+                    const time = document.createElement("small");
+                    const messageDate = new Date(message.created_at);
+
+                    time.textContent =
+                        isNaN(messageDate.getTime())
+                            ? ""
+                            : messageDate.toLocaleString();
+
+                    messageDiv.appendChild(messageText);
+                    messageDiv.appendChild(time);
+
+                    messagesBox.appendChild(messageDiv);
+                });
+            }
+
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+
+        } catch (error) {
+
+            console.error(error);
+
+        } finally {
+
+            loadingMessages = false;
+        }
+    }
+
+    // SEND MESSAGE
+
+    chatForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message || !conversationId) return;
+
+        const activeChatId = conversationId;
+        sendBtn.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                "/api/chat/messages/" + activeChatId,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Message could not be sent."
+                );
+            }
+
+            if (conversationId !== activeChatId) return;
+
+            messageInput.value = "";
+
+            await loadMessages();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            sendBtn.disabled = !conversationId;
+        }
+    });
+
+    // CLOSE CHAT
+
+    function closeChatPopup() {
+
+        overlay.classList.remove("active");
+
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+        }
+
+        conversationId = null;
+        currentUserId = null;
+        loadingMessages = false;
+
+        messagesBox.innerHTML = "";
+        messageInput.value = "";
+        sendBtn.disabled = true;
+    }
+
+    closeChat.addEventListener("click", closeChatPopup);
+
+    overlay.addEventListener("click", function (event) {
+
+        if (event.target === overlay) {
+            closeChatPopup();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            closeChatPopup();
+        }
+    });
+
+    // START PAGE
+
+    displaySampleReviews();
+    loadReviews();
+
+});
+</script>
+
+</body>
+</html>
